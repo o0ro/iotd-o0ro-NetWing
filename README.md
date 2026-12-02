@@ -45,31 +45,44 @@ Multiplayer mod (`netwing.dll`) for **The I of the Dragon**. The game still cont
 ## Screenshots
 
 ### Three players
-[![Three dragons at night](screenshots/iotd_mp_banner.png)](screenshots/iotd_mp_banner.png)
 
-The lobby on all three PCs (host and two clients). Large images – click to open and zoom in.
+| Three dragons in one area | Host and two clients together |
+|---|---|
+| ![](screenshots/iotd_mp_demo-10-three-dragons.jpg) | ![](screenshots/iotd_mp_proof-05.jpg) |
+
+<details>
+<summary>Lobby on all three PCs (large images – click to zoom in) · more in-game images</summary>
 
 [![Lobby on three PCs](screenshots/iotd_mp_proof-00.jpg)](screenshots/iotd_mp_proof-00.jpg)
 
-[![Lobby on three PCs (2)](screenshots/iotd_mp_proof-01.jpg)](screenshots/iotd_mp_proof-01.jpg)
+[![Lobby on three PCs](screenshots/iotd_mp_proof-01.jpg)](screenshots/iotd_mp_proof-01.jpg)
 
 | | |
 |---|---|
 | ![](screenshots/iotd_mp_proof-02.jpg) | ![](screenshots/iotd_mp_proof-03.jpg) |
-| ![](screenshots/iotd_mp_proof-04.jpg) | ![](screenshots/iotd_mp_proof-05.jpg) |
-| ![](screenshots/iotd_mp_proof-06.jpg) | ![](screenshots/iotd_mp_proof-07.jpg) |
+| ![](screenshots/iotd_mp_proof-04.jpg) | ![](screenshots/iotd_mp_proof-06.jpg) |
+| ![](screenshots/iotd_mp_proof-07.jpg) | |
 
-<p align="center"><img src="screenshots/iotd_mp_demo-10-three-dragons.jpg" alt="Three dragons in game"><br><sub>Three dragons in one area</sub></p>
+</details>
 
 ### Two players
+
+| Flying together | A dragon defeated |
+|---|---|
+| ![](screenshots/iotd_mp_demo-03.jpg) | ![](screenshots/iotd_mp_demo-09-dragon-dead.jpg) |
+
+<details>
+<summary>More images · host left the game</summary>
 
 | | |
 |---|---|
 | ![](screenshots/iotd_mp_demo-01.jpg) | ![](screenshots/iotd_mp_demo-02.jpg) |
-| ![](screenshots/iotd_mp_demo-03.jpg) | ![](screenshots/iotd_mp_demo-04.jpg) |
-| ![](screenshots/iotd_mp_demo-06.jpg) | ![](screenshots/iotd_mp_demo-07.jpg) |
-| ![](screenshots/iotd_mp_demo-08.jpg) | **A dragon defeated:** ![](screenshots/iotd_mp_demo-09-dragon-dead.jpg) |
-| **Host left the game** (message on the client): ![](screenshots/iotd_mp_demo-05-disconnect.jpg) | |
+| ![](screenshots/iotd_mp_demo-04.jpg) | ![](screenshots/iotd_mp_demo-06.jpg) |
+| ![](screenshots/iotd_mp_demo-07.jpg) | ![](screenshots/iotd_mp_demo-08.jpg) |
+| **Host left the game** (message on the client) | |
+| ![](screenshots/iotd_mp_demo-05-disconnect.jpg) | |
+
+</details>
 
 ## Command centre and status display
 - **Status display** (top centre, during a session): your role (host / client), ping to the host and an event log of the other players (breath, spells, hits, defeats, area changes, join / leave). **Delete** toggles the event log.
