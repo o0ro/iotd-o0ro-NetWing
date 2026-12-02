@@ -89,6 +89,20 @@ Multiplayer mod (`netwing.dll`) for **The I of the Dragon**. The game still cont
 - **Command centre** (**F6**, `[Overlay] MenuKey`): session status, switches for status display and event log. With the EmberSight hub (`Mode=1`) it is the NETWING window of the hub instead.
 - Position, language and zoom are shared with the other mods (`embersight-mod/embersight.ini`).
 
+**Status display** – host, client, client with `LOST` (packets that had to be resent or were dropped):
+
+<p align="center">
+<img src="screenshots/iotd_mp_status_host.png" width="420" alt="Status display, host"><br><br>
+<img src="screenshots/iotd_mp_status_client.png" width="290" alt="Status display, client">&nbsp;&nbsp;
+<img src="screenshots/iotd_mp_status_client-lost.png" width="420" alt="Status display, client with lost packets">
+</p>
+
+**Command centre** with status display and event log:
+
+| Host | Client |
+|---|---|
+| ![](screenshots/iotd_mp_command-centre_host.png) | ![](screenshots/iotd_mp_command-centre_client.png) |
+
 ## Known limitations
 - Terrain-changing spells are not shown on the clients.
 - The host cannot damage the clients (no friendly fire in co-op).
