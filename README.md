@@ -118,7 +118,7 @@ Multiplayer mod (`netwing.dll`) for **The I of the Dragon**. The game still cont
 |---|---|
 | `netwing.dll` | The mod (game folder) |
 | `netwing-mod/netwing.ini` | Settings (optional) |
-| `netwing-mod/netwing.log` | Log – please attach it (from host and client) to bug reports |
+| `netwing-mod/netwing.log` | Log – please attach it (from host and client) to bug reports. Several games on one PC write `netwing-2.log`, `netwing-3.log` |
 
 ### How it is loaded
 `MSVFW32.dll` is not removed. The game uses only one function of it, which `netwing.dll` forwards to the real one:

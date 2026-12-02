@@ -1,6 +1,9 @@
 # NetWing – Changelog
 
 
+## 0.15 (2026-12-02)
+- Several games on one PC: if netwing.log is in use, the log goes to netwing-2.log or netwing-3.log.
+
 ## 0.14 (2026-12-02)
 - EmberSight single mode (`[Overlay] Mode=0` in `embersight.ini`): `[Overlay] MenuKey` (default F6) opens and closes the command centre window. In hub mode nothing changes.
 

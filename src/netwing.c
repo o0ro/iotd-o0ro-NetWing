@@ -63,7 +63,7 @@ __declspec(dllimport) BOOL WINAPI DisableThreadLibraryCalls(HMODULE);
 __declspec(dllimport) DWORD WINAPI GetCurrentThreadId(void);
 __declspec(dllimport) int __cdecl wsprintfA(char *, LPCSTR, ...);
 
-#define NW_VERSION "0.14"
+#define NW_VERSION "0.15"
 
 /* freestanding helpers (clang may emit calls to these) */
 void *memset(void *d, int c, unsigned n) { BYTE *p = d; while (n--) *p++ = (BYTE)c; return d; }
@@ -814,8 +814,13 @@ static void init(HMODULE self)
     if (cfg("Debug", "Log", 1)) {
         wsprintfA(p, "%snetwing-mod", g_dir);
         CreateDirectoryA(p, NULL); /* folder may be missing on a fresh copy */
-        wsprintfA(p, "%snetwing-mod\\netwing.log", g_dir);
-        g_log = CreateFileA(p, 0x40000000, 1, NULL, 2, 0x80, NULL); /* GENERIC_WRITE, share read, CREATE_ALWAYS */
+        /* v0.15: a second/third game on the same PC gets netwing-2.log / netwing-3.log */
+        for (i = 1; i <= 3; i++) {
+            if (i == 1) wsprintfA(p, "%snetwing-mod\\netwing.log", g_dir);
+            else wsprintfA(p, "%snetwing-mod\\netwing-%u.log", g_dir, i);
+            g_log = CreateFileA(p, 0x40000000, 1, NULL, 2, 0x80, NULL); /* GENERIC_WRITE, share read, CREATE_ALWAYS */
+            if (g_log != (HANDLE)-1) break;
+        }
     }
     LOGF("NetWing v%s loaded, main thread %u\r\n", NW_VERSION, GetCurrentThreadId());
 
