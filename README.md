@@ -2,11 +2,14 @@
 
 Multiplayer mod (`netwing.dll`) for **The I of the Dragon**. The game still contains an unfinished **co-op mode** over DirectPlay 8, with a hidden menu. NetWing fixes the freezes that made it unusable and adds a status display, so you can fly together with friends over LAN or VPN.
 
+![NetWing – three dragons](screenshots/iotd_mp_banner.png)
+
 > **Experimental.** Tested with up to 3 players (LAN and WireGuard VPN). Not everything is synchronized yet – see [Known limitations](#known-limitations).
 
 ## Contents
 - [Requirements](#requirements) · [Installation](#installation)
 - [Playing together](#playing-together) – [Start a session](#start-a-session) · [In game](#in-game)
+- [Screenshots](#screenshots) – [Three players](#three-players) · [Two players](#two-players)
 - [Command centre and status display](#command-centre-and-status-display)
 - [Known limitations](#known-limitations)
 - [Settings (netwing.ini)](#settings-netwingini)
@@ -32,10 +35,39 @@ Multiplayer mod (`netwing.dll`) for **The I of the Dragon**. The game still cont
 2. **Host:** create a game. **Clients:** join with the host's IP address (LAN or VPN address).
 3. Clients click **Ready**; the host starts the game. Clicking a client in the host's list marks it to be kicked at start.
 
+<p align="center"><img src="screenshots/iotd_mp_menu.jpg" width="640" alt="Hidden multiplayer menu"><br><sub>The hidden multiplayer menu (host)</sub></p>
+
 ### In game
 - All dragons are in the same area and see each other. Breath attacks, spells, kills, area changes and the time of day are synchronized; the host controls the world.
 - The game locks some things in network games. NetWing unlocks the **map** (`[Game] Map=1`). Game speed and the pause menu stay locked (Esc = leave game).
 - No quests and no saving in network games (game limitation).
+
+## Screenshots
+
+### Three players
+The lobby on all three PCs (host and two clients). Large images – click to open and zoom in.
+
+[![Lobby on three PCs](screenshots/iotd_mp_proof-00.jpg)](screenshots/iotd_mp_proof-00.jpg)
+
+[![Lobby on three PCs (2)](screenshots/iotd_mp_proof-01.jpg)](screenshots/iotd_mp_proof-01.jpg)
+
+| | |
+|---|---|
+| ![](screenshots/iotd_mp_proof-02.jpg) | ![](screenshots/iotd_mp_proof-03.jpg) |
+| ![](screenshots/iotd_mp_proof-04.jpg) | ![](screenshots/iotd_mp_proof-05.jpg) |
+| ![](screenshots/iotd_mp_proof-06.jpg) | ![](screenshots/iotd_mp_proof-07.jpg) |
+
+<p align="center"><img src="screenshots/iotd_mp_demo-10-three-dragons.jpg" alt="Three dragons in game"><br><sub>Three dragons in one area</sub></p>
+
+### Two players
+
+| | |
+|---|---|
+| ![](screenshots/iotd_mp_demo-01.jpg) | ![](screenshots/iotd_mp_demo-02.jpg) |
+| ![](screenshots/iotd_mp_demo-03.jpg) | ![](screenshots/iotd_mp_demo-04.jpg) |
+| ![](screenshots/iotd_mp_demo-06.jpg) | ![](screenshots/iotd_mp_demo-07.jpg) |
+| ![](screenshots/iotd_mp_demo-08.jpg) | **A dragon defeated:** ![](screenshots/iotd_mp_demo-09-dragon-dead.jpg) |
+| **Host left the game** (message on the client): ![](screenshots/iotd_mp_demo-05-disconnect.jpg) | |
 
 ## Command centre and status display
 - **Status display** (top centre, during a session): your role (host / client), ping to the host and an event log of the other players (breath, spells, hits, defeats, area changes, join / leave). **Delete** toggles the event log.
