@@ -2,7 +2,7 @@
 
 Multiplayer mod (`netwing.dll`) for **The I of the Dragon**. The game still contains an unfinished **co-op mode** over DirectPlay 8, with a hidden menu. NetWing fixes the freezes that made it unusable and adds a status display, so you can fly together with friends over LAN or VPN.
 
-![NetWing – three dragons](screenshots/iotd_mp_banner.png)
+![NetWing](screenshots/banner.jpg)
 
 > **Experimental.** Tested with up to 3 players (LAN and WireGuard VPN). Not everything is synchronized yet – see [Known limitations](#known-limitations).
 
@@ -45,6 +45,8 @@ Multiplayer mod (`netwing.dll`) for **The I of the Dragon**. The game still cont
 ## Screenshots
 
 ### Three players
+[![Three dragons at night](screenshots/iotd_mp_banner.png)](screenshots/iotd_mp_banner.png)
+
 The lobby on all three PCs (host and two clients). Large images – click to open and zoom in.
 
 [![Lobby on three PCs](screenshots/iotd_mp_proof-00.jpg)](screenshots/iotd_mp_proof-00.jpg)
