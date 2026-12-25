@@ -63,7 +63,7 @@ __declspec(dllimport) BOOL WINAPI DisableThreadLibraryCalls(HMODULE);
 __declspec(dllimport) DWORD WINAPI GetCurrentThreadId(void);
 __declspec(dllimport) int __cdecl wsprintfA(char *, LPCSTR, ...);
 
-#define NW_VERSION "0.15"
+#define NW_VERSION "0.17"
 
 /* freestanding helpers (clang may emit calls to these) */
 void *memset(void *d, int c, unsigned n) { BYTE *p = d; while (n--) *p++ = (BYTE)c; return d; }
@@ -574,9 +574,164 @@ static void decode(BYTE *net, DWORD type, BYTE *b, DWORD size, int after)
     }
 }
 
+/* ------------------------------------------------------- shared crystals (v0.16)
+ * The game credits a picked up crystal only to the dragon that took it: Unit::Update
+ * calls Unit::AddMagicStone 0x424600 at 0x426AEB, over the net goes only the removal
+ * of the crystal. We hook that call and tell the other players with a message of our
+ * own type through the game's sender (net vtable +0x10: type, buf, size, reliable; it
+ * fills the 4-byte header). The host relays seat 0xFF messages to the other clients;
+ * a game without NetWing 0.16 ignores the unknown type (0x4BEB40 handles 2..0x12).
+ * Only types 1 red, 2 green, 3 blue: type 4 (spell scroll) reads the picked up entity
+ * from U+0xFB4 and would crash for the other players. Remote dragons have no unit, so
+ * the hook sees only units of this game. Everything runs on the main thread. */
+#define NW_T_CRYSTAL 0x4B
+#define NW_CRY_MAGIC 0x534D574E        /* "NWMS" little endian */
+static volatile int g_share = 1;       /* [Game] ShareCrystals */
+static DWORD g_cry_id[16], g_cry_t[16], g_cry_n;
+static DWORD g_cry_pend[4], g_cry_pend_t;
+
+static BYTE *local_team(void)          /* player team of this game */
+{
+    BYTE *p = *(BYTE **)0x65AF70;
+    if (!p || !(p = *(BYTE **)(p + 0x44)) || !(p = *(BYTE **)(p + 0x28))) return 0;
+    return *(BYTE **)(p + 0x88);
+}
+static BYTE *local_unit(void)          /* own dragon */
+{
+    BYTE *t = local_team();
+    return t ? ((BYTE *(__thiscall *)(void *))0x427C80)(t + 0x30) : 0;
+}
+static BYTE *net_session(void)         /* server or client object, 0 = no network game */
+{
+    BYTE *app = *(BYTE **)0x65AF70, **h;
+    if (!app || !((char (__thiscall *)(void *))0x46A3C0)(app)) return 0;
+    h = *(BYTE ***)(app + 0x18);
+    return h[0] ? h[0] : h[1];
+}
+/* 1 = this crystal (entity id) was already counted here: two dragons can take the same
+ * one before its removal arrives. Entries expire, ids may be used again later. */
+static int crystal_seen(DWORD id)
+{
+    DWORD now = GetTickCount(), k;
+    if (!id) return 0;
+    for (k = 0; k < 16; k++) if (g_cry_id[k] == id && now - g_cry_t[k] < 30000) return 1;
+    k = g_cry_n++ & 15;
+    g_cry_id[k] = id; g_cry_t[k] = now;
+    return 0;
+}
+/* replaces the call at 0x426AEB (thiscall unit, type; ret 4) */
+static void __fastcall hk_addstone(BYTE *u, void *edx, DWORD type)
+{
+    BYTE *net = 0, *e;
+    DWORD m[4], id;
+    if (g_share && type >= 1 && type <= 3 && u == local_unit()) net = net_session();
+    if (net) {
+        e = *(BYTE **)(u + 0xFB4);
+        id = e ? *(DWORD *)(e + 0xB4) : 0;
+        if (crystal_seen(id)) { LOGF("crystal %u id %08X already counted\r\n", type, id); return; }
+        m[0] = 0; m[1] = NW_CRY_MAGIC; m[2] = type; m[3] = id;
+        ((char (__thiscall *)(void *, DWORD, void *, DWORD, DWORD))(*(void ***)net)[4])(net, NW_T_CRYSTAL, m, sizeof m, 1);
+        LOGF("crystal %u id %08X sent\r\n", type, id);
+    }
+    ((void (__thiscall *)(void *, DWORD))0x424600)(u, type);
+}
+/* credit waiting crystals as soon as the own dragon exists (called for every message) */
+static void crystal_flush(void)
+{
+    DWORD k;
+    if (!g_cry_pend[1] && !g_cry_pend[2] && !g_cry_pend[3]) return;
+    if (GetTickCount() - g_cry_pend_t > 60000) { memset(g_cry_pend, 0, sizeof g_cry_pend); return; }
+    if (!local_unit()) return;
+    for (k = 1; k <= 3; k++)
+        while (g_cry_pend[k]) { g_cry_pend[k]--; ((void (__thiscall *)(void *, DWORD))0x429B80)(local_team(), k); }
+}
+/* 1 = message was a NetWing crystal message */
+static int crystal_recv(DWORD type, BYTE *b, DWORD size)
+{
+    static const char *col[4] = { "", "ROT", "GRUEN", "BLAU" };
+    DWORD *m = (DWORD *)b;
+    char t[64];
+    if (type != NW_T_CRYSTAL || size < 16 || m[1] != NW_CRY_MAGIC) return 0;
+    if (!g_share || m[2] < 1 || m[2] > 3) return 1;
+    if (crystal_seen(m[3])) { LOGF("crystal %u id %08X from seat %u already counted\r\n", m[2], m[3], b[2]); return 1; }
+    LOGF("crystal %u id %08X from seat %u\r\n", m[2], m[3], b[2]);
+    wsprintfA(t, "SPIELER %d KRISTALL %s", b[2] + 1, col[m[2]]);
+    nw_event(t);
+    g_cry_pend[m[2]]++; g_cry_pend_t = GetTickCount();
+    return 1;
+}
+
+/* ------------------------------------------------- terrain changing spells (v0.17)
+ * Spells cast on the ground (Force type IndirectlyExplosion) create their effect at
+ * 0x41CC2F with net id 0 = "local only", so the terrain changed only for the caster.
+ * With a real id (EntityTable::Place, own seat) Effect_Create 0x451B30 sends the effect
+ * itself (message 0xE) and the host relays it. The receiver gets damage 0, the hits are
+ * still dealt by the caster alone. Only effects with a Terramorph part (system type 8)
+ * get an id. Same for sub-effects of an emitter (0x45E6BD, spell "Raise geysers").
+ * The emitter has no net check: for the terrain effect of another player it would spawn
+ * a second set of objects (Volcano) or its own geysers at other random places. Those come
+ * from the caster over the net, so hk_emit skips them. Everything runs on the main thread. */
+#define NW_FX_CREATE 0x451B30
+#define NW_FX_EMIT 0x45DF50
+static volatile int g_terra = 1;       /* [Game] SyncTerrain */
+
+static BYTE *fx_def(int idx)           /* effect definition (.fir), 0 = none */
+{
+    BYTE *p = *(BYTE **)0x65AF70, *d;
+    if (idx < 0 || !p || !(p = *(BYTE **)(p + 0x44)) || !(p = *(BYTE **)(p + 0xC)) || !(p = *(BYTE **)(p + 4))) return 0;
+    if (idx >= *(int *)(p + 4)) return 0;
+    d = (*(BYTE ***)(p + 0x10))[idx];
+    if (d && !d[0]) ((void (__fastcall *)(void *))0x453720)(d);   /* loaded on first use, like the game does */
+    return d;
+}
+static int fx_terra(BYTE *def)         /* 1 = the effect has a Terramorph part */
+{
+    int i, n = def ? *(int *)(def + 0x38) : 0;
+    void **sys = def ? *(void ***)(def + 0x44) : 0;
+    for (i = 0; i < n; i++)
+        if (sys[i] && ((short (__thiscall *)(void *))(*(void ***)sys[i])[1])(sys[i]) == 8) return 1;
+    return 0;
+}
+/* replaces the calls at 0x41CC2F and 0x45E6BD (stdcall, 13 args; id = net id) */
+static void *__stdcall hk_ground_fx(void *pos, int idx, void *a3, void *a4, void *target, void *tpos, void *owner,
+                                    DWORD id, DWORD a9, DWORD a10, DWORD a11, DWORD a12, DWORD a13)
+{
+    if (!id && g_terra && net_session() && fx_terra(fx_def(idx))) {
+        id = ((DWORD (__thiscall *)(void *))0x442050)(*(void **)(*(BYTE **)0x65AF70 + 0x50));
+        LOGF("terrain effect %d id %08X sent\r\n", idx, id);
+    }
+    return ((void *(__stdcall *)(void *, int, void *, void *, void *, void *, void *, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD))
+            NW_FX_CREATE)(pos, idx, a3, a4, target, tpos, owner, id, a9, a10, a11, a12, a13);
+}
+/* replaces the call at 0x45E74A (thiscall emitter): +0x10 running effect (+4 definition,
+ * +0x10 effect node, node +0x98 net id), +0xC system index, +0x1C emitted count */
+static void __fastcall hk_emit(BYTE *em, void *edx)
+{
+    BYTE *net = net_session();
+    if (net) {
+        BYTE *fx = *(BYTE **)(em + 0x10), *def = *(BYTE **)(fx + 4), *sys;
+        DWORD id = *(DWORD *)(*(BYTE **)(fx + 0x10) + 0x98);
+        if (id && id >> 28 != *(DWORD *)(net + 8)) {           /* effect of another player */
+            sys = (*(BYTE ***)(def + 0x44))[*(int *)(em + 0xC)];
+            /* +0x4C length of ObjectName, +0x50 sub-effect */
+            if (*(int *)(sys + 0x4C) ? fx_terra(def) : fx_terra(fx_def(*(int *)(sys + 0x50)))) { ++*(int *)(em + 0x1C); return; }
+        }
+    }
+    ((void (__thiscall *)(void *))NW_FX_EMIT)(em);
+}
+/* log only: effect message of another player (+4 kind 0 = at a position, +0x2C effect, +0x48 id) */
+static void terra_recv(DWORD type, BYTE *b, DWORD size)
+{
+    if (type == 0xE && size >= 0x50 && !*(DWORD *)(b + 4) && fx_terra(fx_def(*(int *)(b + 0x2C))))
+        LOGF("terrain effect %d id %08X from seat %u\r\n", *(int *)(b + 0x2C), *(DWORD *)(b + 0x48), b[2]);
+}
+
 static char __fastcall nw_recv_server(BYTE *net, void *edx, DWORD type, BYTE *b, DWORD size)
 {
     char r;
+    if (crystal_recv(type, b, size)) { crystal_flush(); return 1; }
+    crystal_flush();
+    terra_recv(type, b, size);
     decode(net, type, b, size, 0);
     r = ((pfn_recv)0x4BEB40)(net, type, b, size);
     decode(net, type, b, size, 1);
@@ -649,6 +804,12 @@ static int __stdcall nw_menu(ES_UI *ui, void *user)
     if (on != g_ov_on) { g_ov_on = on; ini_put("Overlay", "Show", on); }
     on = ui->toggle(ui, en ? "EVENT LOG" : "EREIGNIS-LOG", g_ev_on);
     if (on != g_ev_on) { g_ev_on = on; ini_put("Overlay", "EventLog", on); }
+    ui->gap(ui);
+    ui->section(ui, en ? "GAME" : "SPIEL");
+    on = ui->toggle(ui, en ? "SHARE CRYSTALS" : "KRISTALLE TEILEN", g_share);
+    if (on != g_share) { g_share = on; ini_put("Game", "ShareCrystals", on); }
+    on = ui->toggle(ui, en ? "SYNC TERRAIN SPELLS" : "GELAENDE-ZAUBER TEILEN", g_terra);
+    if (on != g_terra) { g_terra = on; ini_put("Game", "SyncTerrain", on); }
     return ESP_SHOW;
 }
 static const ES_PANEL g_panel = { sizeof(ES_PANEL), "netwing", "NETWING", NW_VERSION, nw_panel, 0,
@@ -836,7 +997,13 @@ static void init(HMODULE self)
     }
     g_tracenet = cfg("Debug", "TraceNet", 0);
     hook_callbacks(); hook_cocreate();     /* always: Ready fix needs the callback wrappers */
-    if (cfg("Overlay", "EventLog", 1) || cfg("Overlay", "Show", 1)) hook_receive();
+    hook_receive();                        /* v0.16 always: shared crystals */
+    g_share = cfg("Game", "ShareCrystals", 1);
+    patch_call(0x426AEB, 0x424600, (void *)hk_addstone, "crystal pickup");
+    g_terra = cfg("Game", "SyncTerrain", 1);   /* v0.17 */
+    patch_call(0x41CC2F, NW_FX_CREATE, (void *)hk_ground_fx, "ground spell effect");
+    patch_call(0x45E6BD, NW_FX_CREATE, (void *)hk_ground_fx, "emitter sub-effect");
+    patch_call(0x45E74A, NW_FX_EMIT, (void *)hk_emit, "effect emitter");
     CloseHandle(CreateThread(NULL, 0, panel_reg, NULL, 0, NULL));   /* v0.11; v0.13 always (hub window) */
     if (cfg("Fixes", "AsyncClientInfo", 1)) fix_setclientinfo_async();
     if (cfg("Fixes", "SafeDisconnect", 1)) {

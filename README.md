@@ -104,11 +104,11 @@ Multiplayer mod (`netwing.dll`) for **The I of the Dragon**. The game still cont
 | ![](screenshots/iotd_mp_command-centre_host.png) | ![](screenshots/iotd_mp_command-centre_client.png) |
 
 ## Known limitations
-- Terrain-changing spells are not shown on the clients.
+- Terrain-changing spells (Rise, Canyon, Volcano, Earth Wave …) change the terrain for every player since 0.17, but their damage is dealt only on the caster's PC. Every player needs NetWing 0.17.
 - The host cannot damage the clients (no friendly fire in co-op).
-- Loot and crystals only go to the player who picks them up; XP is shared.
+- Red, green and blue crystals count for every player since 0.16 (switch SHARE CRYSTALS); spell scrolls and other loot only go to the player who picks them up; XP is shared.
 - After a defeat a player respawns at the start point.
-- The [ROAR Trainer](https://github.com/o0ro/iotd-o0ro-ROAR-Trainer) and [ScaleUp](https://github.com/o0ro/iotd-o0ro-ScaleUp) change the game state only on the local PC – using them in a network game can make the PCs drift apart.
+- The [ROAR Trainer](https://github.com/o0ro/iotd-o0ro-ROAR-Trainer), [ScaleUp](https://github.com/o0ro/iotd-o0ro-ScaleUp) and [Dragon GFX](https://github.com/o0ro/iotd-o0ro-Dragon-GFX) change the game state only on the local PC. Their current versions lock the functions that would make the PCs drift apart (travel, time of day, game speed, spawn, enemy values …) while a network game runs.
 
 ## Settings (netwing.ini)
 `netwing-mod/netwing.ini` (optional; missing values use the defaults):
@@ -119,6 +119,8 @@ Multiplayer mod (`netwing.dll`) for **The I of the Dragon**. The game still cont
 | `[Fixes] AsyncClientInfo` | 1 | Client "Ready" no longer freezes the game |
 | `[Fixes] SafeDisconnect` | 1 | Disconnect / kick no longer freezes the game |
 | `[Game] Map` | 1 | Map in network games |
+| `[Game] ShareCrystals` | 1 | Crystals picked up by one player count for all (switch in the command centre) |
+| `[Game] SyncTerrain` | 1 | Terrain spells change the terrain for all players (switch in the command centre) |
 | `[Overlay] Show` | 1 | Status display |
 | `[Overlay] EventLog` | 1 | Event log below the ping line |
 | `[Overlay] EventKey` | 46 | Key for the event log (46 = Delete) |

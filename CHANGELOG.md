@@ -1,6 +1,12 @@
 # NetWing – Changelog
 
 
+## 0.17 (2026-12-25)
+- Terrain spells work for every player: Rise, Canyon, Wasteland, Crater, Big Crater, Ridge, Ravine, Earth Wave, Volcano, Column, Heaven Rage, Stamp and Raise Geysers now change the terrain in all games of the session (the game created their effect as "local only"). Damage is still dealt only by the caster. Switch SYNC TERRAIN SPELLS in the command centre, `[Game] SyncTerrain` in `netwing.ini` (default on). Every player needs NetWing 0.17; with an older version a Volcano of another player throws its rocks twice.
+
+## 0.16 (2026-12-25)
+- Shared crystals: a red, green or blue crystal picked up by one player now counts for every player in the session (the game credits only the dragon that took it). Spell scrolls stay with the finder. Switch SHARE CRYSTALS in the command centre, `[Game] ShareCrystals` in `netwing.ini` (default on). Every player needs NetWing 0.16; older versions ignore the message.
+
 ## 0.15 (2026-12-02)
 - Several games on one PC: if netwing.log is in use, the log goes to netwing-2.log or netwing-3.log.
 
